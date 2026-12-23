@@ -1,4 +1,5 @@
 #pragma once
+#include <random>
 #include <vector>
 
 struct star{
@@ -12,4 +13,4 @@ struct obstacle{
 
 };
 
-void fillLevel(std::vector<obstacle> &level);
+void fillLevel(std::vector<obstacle> &level,std::mt19937 &rng);
