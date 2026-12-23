@@ -2,9 +2,6 @@
 #include <random>
 #include <vector>
 
-struct star{
-    float star_x_coordinate , star_y_coordinate, star_speed,star_size;
-};
 
 
 struct obstacle{

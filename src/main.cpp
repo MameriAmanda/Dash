@@ -1,6 +1,8 @@
 #include <vector>
 #include "raylib.h"
 #include "game.h"
+#include "brain.h"
+#include "train.h"
 
 using namespace std;
 
@@ -23,6 +25,12 @@ int main(){
     game.reset(GetRandomValue(1,1000000));
     float best = 0;
     int attempt = 1;
+    std::mt19937 r(std::random_device{}());
+    Brain brain;
+    if (!brain.load("brain.txt")) brain.randomize(r);
+    Trainer trainer;
+    trainer.start(brain);
+    bool training = false;
 
     while(!WindowShouldClose()){
         for (star &s : stars){
@@ -31,9 +39,16 @@ int main(){
                 s.y = 0;
                 s.x = (float)GetRandomValue(0,800);
             }
+        } 
+
+        if (IsKeyPressed(KEY_T)) training = !training;
+        if (training){
+            trainer.runGeneration();
+            brain = trainer.best;
+            brain.save("brain.txt");
         }
 
-        game.step(IsKeyDown(KEY_SPACE));
+        game.step(brain.wantsJump(game));
         if (game.distance > best) best = game.distance;
         if (game.dead){
             game.reset(GetRandomValue(1,1000000));
@@ -54,7 +69,11 @@ int main(){
         DrawRectangle(100,(int)game.y,40,40,YELLOW);
         DrawText(TextFormat("Attempt %d", attempt), 20, 20, 20, WHITE);
         DrawText(TextFormat("Distance %d  Best %d", (int)(game.distance/50), (int)(best/50)), 20, 50, 20, WHITE);
-        EndDrawing();
+        
+        DrawText(TextFormat("Generation %d  Score %d  [T] %s", trainer.generation, (int)trainer.best.score,
+         training ? "stop training" : "train"), 20, 80, 20, WHITE);
+
+         EndDrawing();
     }
     CloseWindow();
 }
